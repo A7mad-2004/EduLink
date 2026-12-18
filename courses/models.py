@@ -46,3 +46,20 @@ class Lesson(models.Model):
 
     def __str__(self):
         return f"{self.course.title} - {self.title}"
+class Enrollment(models.Model):
+    student = models.ForeignKey(User, on_delete=models.CASCADE, related_name='enrollments')
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='enrollments')
+    completed_lessons = models.ManyToManyField(Lesson, blank=True, related_name='completed_by')
+    enrolled_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('student', 'course')
+
+    def progress(self):
+        total = self.course.lessons.count()
+        if total == 0:
+            return 0
+        return round(self.completed_lessons.count() / total * 100)
+
+    def __str__(self):
+        return f"{self.student.username} → {self.course.title}"
