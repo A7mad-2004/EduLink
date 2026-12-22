@@ -1,12 +1,5 @@
-from importlib.resources import path
-
-from django.contrib import messages
-from django.shortcuts import render, redirect, get_object_or_404
-
-from accounts.decorators import role_required
-from courses import views
-from .forms import CourseForm, LessonForm
-from .models import Course, Lesson
+from django.urls import path
+from . import views
 
 urlpatterns = [
     path('mine/', views.my_courses, name='my_courses'),
