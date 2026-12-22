@@ -1,0 +1,8 @@
+{% extends 'base.html' %} {% block title %}درس{% endblock %} {% block content %}
+<h2>درس في: {{ course.title }}</h2>
+<form method="post">
+  {% csrf_token %} {{ form.as_p }}
+  <button type="submit" class="btn btn-edu">حفظ</button>
+  <a href="{% url 'my_courses' %}" class="btn btn-secondary">إلغاء</a>
+</form>
+{% endblock %}
