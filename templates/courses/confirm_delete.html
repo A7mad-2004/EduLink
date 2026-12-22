@@ -1,0 +1,10 @@
+{% extends 'base.html' %} {% block title %}تأكيد الحذف{% endblock %} {% block
+content %}
+<h2>تأكيد الحذف</h2>
+<p>هل أنت متأكد من حذف "<strong>{{ object }}</strong>"؟</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger">نعم، احذف</button>
+  <a href="{% url 'my_courses' %}" class="btn btn-secondary">إلغاء</a>
+</form>
+{% endblock %}

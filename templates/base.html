@@ -62,6 +62,11 @@
             </li>
             {% elif user.profile.role == 'tutor' %}
             <li class="nav-item">
+              <a class="nav-link" href="{% url 'my_courses' %}"
+                ><i class="bi bi-journal-text"></i> كورساتي</a
+              >
+            </li>
+            <li class="nav-item">
               <a class="nav-link" href="#"
                 ><i class="bi bi-speedometer2"></i> لوحة التحكم</a
               >
