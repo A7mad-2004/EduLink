@@ -1,0 +1,12 @@
+:root {
+    --edu-primary: #4F46E5;
+}
+
+.navbar-edu {
+    background-color: var(--edu-primary);
+}
+
+.btn-edu {
+    background-color: var(--edu-primary);
+    color: #fff;
+}
