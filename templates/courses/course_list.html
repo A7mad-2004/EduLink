@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}الكورسات{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">الكورسات</h2>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="ابحث عن كورس...">
+    </div>
+    <div class="col-md-4">
+        <select name="category" class="form-select">
+            <option value="">كل التصنيفات</option>
+            {% for cat in categories %}
+                <option value="{{ cat.pk }}" {% if cat.pk|stringformat:"s" == category_id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-edu w-100"><i class="bi bi-search"></i> بحث</button>
+    </div>
+</form>
+
+<div class="row g-3">
+    {% for course in page_obj %}
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ course.title }}</h5>
+                    <p class="text-muted small mb-2"><i class="bi bi-person"></i> {{ course.tutor.username }} | <i class="bi bi-tag"></i> {{ course.category.name }}</p>
+                    <p class="card-text">{{ course.description|truncatewords:20 }}</p>
+                </div>
+                <div class="card-footer d-flex justify-content-between align-items-center">
+                    <strong>{{ course.price }}$</strong>
+                    <a href="{% url 'course_detail' course.pk %}" class="btn btn-sm btn-edu">التفاصيل</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted">لا يوجد كورسات مطابقة.</p>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&category={{ category_id }}">السابق</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&category={{ category_id }}">التالي</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

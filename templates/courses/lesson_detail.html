@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ lesson.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <h5>{{ lesson.course.title }}</h5>
+        <p class="mb-1 small">تقدّمك: {{ enrollment.progress }}%</p>
+        <progress class="w-100 mb-3" style="accent-color: var(--bs-success)" value="{{ enrollment.progress }}" max="100" aria-label="تقدّمك"></progress>
+        <ul class="list-group">
+            {% for l in lessons %}
+                <a href="{% url 'lesson_detail' l.pk %}" class="list-group-item list-group-item-action {% if l.pk == lesson.pk %}active{% endif %}">
+                    {% if l in completed %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-circle"></i>{% endif %}
+                    {{ l.order }}. {{ l.title }}
+                </a>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="col-md-8">
+        <h2>{{ lesson.order }}. {{ lesson.title }}</h2>
+        <div class="card my-3">
+            <div class="card-body">{{ lesson.content|linebreaks }}</div>
+        </div>
+
+        {% if lesson in completed %}
+            <p class="text-success"><i class="bi bi-check-circle-fill"></i> أكملت هذا الدرس</p>
+        {% else %}
+            <form method="post" action="{% url 'complete_lesson' lesson.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> خلصت الدرس</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

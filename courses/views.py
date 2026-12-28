@@ -5,7 +5,10 @@ from django.shortcuts import render, redirect, get_object_or_404
 
 from accounts.decorators import role_required
 from .forms import CourseForm, LessonForm
-from .models import Course, Lesson
+from .models import Course, Lesson ,Category,Enrollment
+from django.core.paginator import Paginator
+from django.db.models import Q
+
 
 
 @role_required('tutor')
@@ -91,3 +94,75 @@ def lesson_delete(request, pk):
         messages.success(request, 'تم حذف الدرس.')
         return redirect('my_courses')
     return render(request, 'courses/confirm_delete.html', {'object': lesson})
+
+def course_list(request):
+    courses = Course.objects.filter(
+        is_published=True,
+        tutor__profile__is_approved=True,
+    ).order_by('-created_at')
+
+    q = request.GET.get('q', '')
+    category_id = request.GET.get('category', '')
+
+    if q:
+        courses = courses.filter(Q(title__icontains=q) | Q(description__icontains=q))
+    if category_id:
+        courses = courses.filter(category_id=category_id)
+
+    paginator = Paginator(courses, 6)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    return render(request, 'courses/course_list.html', {
+        'page_obj': page_obj,
+        'categories': Category.objects.all(),
+        'q': q,
+        'category_id': category_id,
+    })
+
+
+def course_detail(request, pk):
+    course = get_object_or_404(
+        Course, pk=pk, is_published=True, tutor__profile__is_approved=True
+    )
+    enrollment = None
+    if request.user.is_authenticated:
+        enrollment = Enrollment.objects.filter(student=request.user, course=course).first()
+    return render(request, 'courses/course_detail.html', {
+        'course': course,
+        'enrollment': enrollment,
+    })
+
+@role_required('student')
+def enroll(request, pk):
+    course = get_object_or_404(
+        Course, pk=pk, is_published=True, tutor__profile__is_approved=True
+    )
+    if request.method == 'POST':
+        if Enrollment.objects.filter(student=request.user, course=course).exists():
+            messages.warning(request, 'أنت مسجّل في هذا الكورس من قبل.')
+        else:
+            Enrollment.objects.create(student=request.user, course=course)
+            messages.success(request, 'تم تسجيلك في الكورس.')
+    return redirect('course_detail', pk=course.pk)
+
+
+@role_required('student')
+def lesson_detail(request, pk):
+    lesson = get_object_or_404(Lesson, pk=pk)
+    enrollment = get_object_or_404(Enrollment, student=request.user, course=lesson.course)
+    return render(request, 'courses/lesson_detail.html', {
+        'lesson': lesson,
+        'lessons': lesson.course.lessons.all(),
+        'enrollment': enrollment,
+        'completed': enrollment.completed_lessons.all(),
+    })
+
+
+@role_required('student')
+def complete_lesson(request, pk):
+    lesson = get_object_or_404(Lesson, pk=pk)
+    enrollment = get_object_or_404(Enrollment, student=request.user, course=lesson.course)
+    if request.method == 'POST':
+        enrollment.completed_lessons.add(lesson)
+        messages.success(request, 'تم تعليم الدرس كمكتمل.')
+    return redirect('lesson_detail', pk=lesson.pk)
