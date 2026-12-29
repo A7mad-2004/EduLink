@@ -23,4 +23,5 @@ urlpatterns = [
     path('', account_views.home, name='home'),
     path('accounts/', include('accounts.urls')),
     path('courses/', include('courses.urls')),
+    path('tutoring/', include('tutoring.urls')),
 ]
