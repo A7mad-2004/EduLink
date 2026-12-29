@@ -11,6 +11,16 @@
 </p>
 <p>{{ course.description }}</p>
 <h4 class="mb-3">{{ course.price }}$</h4>
+{% if user.profile.role == 'student' %}
+    <form method="post" action="{% url 'toggle_favorite' course.pk %}" class="mb-3">
+        {% csrf_token %}
+        {% if is_favorite %}
+            <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-heart-fill"></i> إزالة من المفضلة</button>
+        {% else %}
+            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-heart"></i> أضف للمفضلة</button>
+        {% endif %}
+    </form>
+{% endif %}
 
 {% if enrollment %}
     <p class="mb-1">تقدّمك: {{ enrollment.progress }}%</p>

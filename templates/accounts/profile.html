@@ -5,6 +5,10 @@
 <h2>{{ user.username }}</h2>
 <p>الإيميل: {{ user.email }}</p>
 
+{% if profile.last_activity %}
+    <p>آخر نشاط: {{ profile.last_activity|date:"d/m/Y H:i" }}</p>
+{% endif %}
+
 {% if profile %}
     <p>الدور: {{ profile.get_role_display }}</p>
     {% if profile.role == 'tutor' %}

@@ -127,9 +127,11 @@ def course_detail(request, pk):
     enrollment = None
     if request.user.is_authenticated:
         enrollment = Enrollment.objects.filter(student=request.user, course=course).first()
+    is_favorite = course.pk in request.session.get('favorites', [])
     return render(request, 'courses/course_detail.html', {
         'course': course,
         'enrollment': enrollment,
+        'is_favorite': is_favorite,
     })
 
 @role_required('student')
@@ -166,3 +168,28 @@ def complete_lesson(request, pk):
         enrollment.completed_lessons.add(lesson)
         messages.success(request, 'تم تعليم الدرس كمكتمل.')
     return redirect('lesson_detail', pk=lesson.pk)
+
+@role_required('student')
+def toggle_favorite(request, pk):
+    course = get_object_or_404(
+        Course, pk=pk, is_published=True, tutor__profile__is_approved=True
+    )
+    if request.method == 'POST':
+        favorites = request.session.get('favorites', [])
+        if course.pk in favorites:
+            favorites.remove(course.pk)
+            messages.info(request, 'تمت إزالة الكورس من المفضلة.')
+        else:
+            favorites.append(course.pk)
+            messages.success(request, 'تمت إضافة الكورس للمفضلة.')
+        request.session['favorites'] = favorites
+    return redirect('course_detail', pk=course.pk)
+
+
+@role_required('student')
+def favorites_list(request):
+    ids = request.session.get('favorites', [])
+    courses = Course.objects.filter(
+        pk__in=ids, is_published=True, tutor__profile__is_approved=True
+    )
+    return render(request, 'courses/favorites.html', {'courses': courses})

@@ -14,4 +14,6 @@ urlpatterns = [
     path('<int:pk>/enroll/', views.enroll, name='enroll'),
     path('lessons/<int:pk>/', views.lesson_detail, name='lesson_detail'),
     path('lessons/<int:pk>/complete/', views.complete_lesson, name='complete_lesson'),
+    path('<int:pk>/favorite/', views.toggle_favorite, name='toggle_favorite'),
+    path('favorites/', views.favorites_list, name='favorites'),
 ]

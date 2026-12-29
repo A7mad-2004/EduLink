@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}المفضلة{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">المفضلة ({{ courses|length }})</h2>
+
+<div class="row g-3">
+    {% for course in courses %}
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ course.title }}</h5>
+                    <p class="card-text">{{ course.description|truncatewords:20 }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'course_detail' course.pk %}" class="btn btn-sm btn-edu">التفاصيل</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted">ما عندك كورسات بالمفضلة.</p>
+    {% endfor %}
+</div>
+{% endblock %}
