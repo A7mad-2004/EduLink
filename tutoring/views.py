@@ -69,3 +69,27 @@ def book_slot(request, pk):
 def my_bookings(request):
     bookings = Booking.objects.filter(student=request.user)
     return render(request, 'tutoring/my_bookings.html', {'bookings': bookings})
+
+@role_required('tutor')
+def tutor_bookings(request):
+    bookings = Booking.objects.filter(slot__tutor=request.user)
+    return render(request, 'tutoring/tutor_bookings.html', {'bookings': bookings})
+
+
+def update_booking_status(request, pk):
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    booking = get_object_or_404(Booking, pk=pk)
+
+    if request.method == 'POST':
+        new_status = request.POST.get('status')
+        error = booking.change_status(new_status, request.user)
+        if error:
+            messages.error(request, error)
+        else:
+            messages.success(request, 'تم تحديث حالة الحجز.')
+
+    if request.user == booking.slot.tutor:
+        return redirect('tutor_bookings')
+    return redirect('my_bookings')

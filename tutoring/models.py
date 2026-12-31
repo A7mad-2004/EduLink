@@ -47,6 +47,36 @@ class Booking(models.Model):
 
     def __str__(self):
         return f"{self.student.username} - {self.slot} ({self.status})"
+    ALLOWED_TRANSITIONS = {
+        ('pending', 'confirmed'): ['tutor'],
+        ('pending', 'cancelled'): ['student', 'tutor'],
+        ('confirmed', 'done'): ['tutor'],
+        ('confirmed', 'cancelled'): ['student', 'tutor'],
+    }
+
+    def change_status(self, new_status, user):
+        if user == self.student:
+            role = 'student'
+        elif user == self.slot.tutor:
+            role = 'tutor'
+        else:
+            return 'ليس لديك صلاحية على هذا الحجز.'
+
+        allowed_roles = self.ALLOWED_TRANSITIONS.get((self.status, new_status))
+        if allowed_roles is None:
+            return f'لا يمكن تغيير الحالة من {self.status} إلى {new_status}.'
+        if role not in allowed_roles:
+            return 'ليس لديك صلاحية لهذا الإجراء.'
+
+        now = timezone.now()
+        if new_status == 'done' and now < self.slot.end_datetime():
+            return 'لا يمكن إنهاء الجلسة قبل انتهاء وقتها.'
+        if self.status == 'confirmed' and new_status == 'cancelled' and now >= self.slot.start_datetime():
+            return 'لا يمكن إلغاء الجلسة بعد بدايتها.'
+
+        self.status = new_status
+        self.save()
+        return None    
 
 
 class Review(models.Model):
