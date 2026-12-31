@@ -51,7 +51,7 @@
 
             {% if user.profile.role == 'student' %}
             <li class="nav-item">
-              <a class="nav-link" href="#"
+              <a class="nav-link" href="{% url 'tutor_list' %}"
                 ><i class="bi bi-calendar-check"></i> حجوزاتي</a
               >
             </li>

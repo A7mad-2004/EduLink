@@ -1,5 +1,6 @@
 from django.db import models
-
+from datetime import datetime
+from django.utils import timezone
 # Create your models here.
 from django.db import models
 from django.contrib.auth.models import User
@@ -17,6 +18,17 @@ class AvailabilitySlot(models.Model):
 
     def __str__(self):
         return f"{self.tutor.username} | {self.date} {self.start_time}-{self.end_time}"
+    def start_datetime(self):
+        return timezone.make_aware(datetime.combine(self.date, self.start_time))
+
+    def end_datetime(self): # returns the end datetime of the slot
+        return timezone.make_aware(datetime.combine(self.date, self.end_time))
+
+    def is_booked(self): #returns true or false if the slot is booked or not
+        return self.bookings.filter(status__in=['pending', 'confirmed', 'done']).exists()
+
+    def is_available(self): # returns true or false if the slot is available or not
+        return not self.is_booked() and self.start_datetime() > timezone.now()
 
 
 class Booking(models.Model):
