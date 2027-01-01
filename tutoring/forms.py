@@ -51,8 +51,8 @@ class AvailabilitySlotForm(forms.ModelForm):
             raise forms.ValidationError('هذا الوقت يتداخل مع وقت آخر عندك.')
 
         return cleaned_data
-    class ReviewForm(forms.ModelForm):
-         class Meta:
+class ReviewForm(forms.ModelForm):
+    class Meta:
           model = Review
           fields = ['rating', 'comment']
           widgets = {
