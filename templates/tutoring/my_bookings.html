@@ -30,6 +30,10 @@
                             <button name="status" value="cancelled" class="btn btn-sm btn-outline-danger">إلغاء</button>
                         </form>
                     {% endif %}
+                    
+                    {% if booking.status == 'done' and not booking.review %}
+                        <a href="{% url 'add_review' booking.pk %}" class="btn btn-sm btn-warning">قيّم</a>
+                    {% endif %}
                 </td>
             </tr>
         {% empty %}

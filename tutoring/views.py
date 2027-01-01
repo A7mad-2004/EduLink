@@ -4,8 +4,9 @@ from django.db.models import Avg
 from django.shortcuts import render, redirect ,get_object_or_404
 
 from accounts.decorators import role_required
-from .forms import AvailabilitySlotForm
+from .forms import AvailabilitySlotForm ,ReviewForm
 from .models import AvailabilitySlot, Booking, Review
+from courses.models import Course
 
 
 @role_required('tutor')
@@ -93,3 +94,43 @@ def update_booking_status(request, pk):
     if request.user == booking.slot.tutor:
         return redirect('tutor_bookings')
     return redirect('my_bookings')
+
+@role_required('student')
+def add_review(request, pk):
+    booking = get_object_or_404(Booking, pk=pk, student=request.user)
+
+    if booking.status != 'done':
+        messages.error(request, 'لا يمكن التقييم قبل انتهاء الجلسة.')
+        return redirect('my_bookings')
+
+    if Review.objects.filter(booking=booking).exists():
+        messages.error(request, 'قيّمت هذه الجلسة من قبل.')
+        return redirect('my_bookings')
+
+    if request.method == 'POST':
+        form = ReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.booking = booking
+            review.save()
+            messages.success(request, 'شكراً، تم إضافة تقييمك.')
+            return redirect('my_bookings')
+    else:
+        form = ReviewForm()
+
+    return render(request, 'tutoring/review_form.html', {'form': form, 'booking': booking})
+
+
+@role_required('tutor')
+def tutor_dashboard(request):
+    courses_count = Course.objects.filter(tutor=request.user).count()
+    bookings_count = Booking.objects.filter(slot__tutor=request.user).count()
+    reviews = Review.objects.filter(booking__slot__tutor=request.user)
+    avg_rating = reviews.aggregate(Avg('rating'))['rating__avg']
+
+    context = {
+        'courses_count': courses_count,
+        'bookings_count': bookings_count,
+        'avg_rating': avg_rating,
+    }
+    return render(request, 'tutoring/dashboard.html', context)

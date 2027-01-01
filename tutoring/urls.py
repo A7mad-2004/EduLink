@@ -9,4 +9,6 @@ urlpatterns = [
     path('bookings/', views.my_bookings, name='my_bookings'),
     path('tutor/bookings/', views.tutor_bookings, name='tutor_bookings'),
     path('bookings/<int:pk>/status/', views.update_booking_status, name='update_booking_status'),
+    path('bookings/<int:pk>/review/', views.add_review, name='add_review'),
+    path('dashboard/', views.tutor_dashboard, name='tutor_dashboard'),
 ]

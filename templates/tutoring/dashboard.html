@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load rating_filters %}
+{% block title %}لوحة التحكم{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">لوحة التحكم</h2>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-journal-text fs-1"></i>
+                <h3>{{ courses_count }}</h3>
+                <p class="text-muted mb-0">الكورسات</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-calendar-check fs-1"></i>
+                <h3>{{ bookings_count }}</h3>
+                <p class="text-muted mb-0">الحجوزات</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-star fs-1"></i>
+                <h3>{{ avg_rating|floatformat:1|default:"—" }}</h3>
+                <p class="text-warning mb-0">{{ avg_rating|rating_stars }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

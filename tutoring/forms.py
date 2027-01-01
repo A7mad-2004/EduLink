@@ -3,7 +3,7 @@ from datetime import datetime
 from django import forms
 from django.utils import timezone
 
-from .models import AvailabilitySlot
+from .models import AvailabilitySlot,Review
 
 
 class AvailabilitySlotForm(forms.ModelForm):
@@ -51,3 +51,10 @@ class AvailabilitySlotForm(forms.ModelForm):
             raise forms.ValidationError('هذا الوقت يتداخل مع وقت آخر عندك.')
 
         return cleaned_data
+    class ReviewForm(forms.ModelForm):
+         class Meta:
+          model = Review
+          fields = ['rating', 'comment']
+          widgets = {
+            'rating': forms.NumberInput(attrs={'min': 1, 'max': 5}),
+        }

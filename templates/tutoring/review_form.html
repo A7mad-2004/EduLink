@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}تقييم الجلسة{% endblock %}
+
+{% block content %}
+<h2>تقييم الجلسة</h2>
+<p class="text-muted">المدرس: {{ booking.slot.tutor.username }} | {{ booking.slot.date|date:"d/m/Y" }}</p>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-edu">إرسال التقييم</button>
+    <a href="{% url 'my_bookings' %}" class="btn btn-secondary">إلغاء</a>
+</form>
+{% endblock %}
