@@ -3,7 +3,7 @@
 
 {% block content %}
 <h2 class="mb-4">حجوزاتي</h2>
-
+<div class="table-responsive">
 <table class="table table-bordered">
     <thead>
         <tr>
@@ -30,7 +30,7 @@
                             <button name="status" value="cancelled" class="btn btn-sm btn-outline-danger">إلغاء</button>
                         </form>
                     {% endif %}
-                    
+
                     {% if booking.status == 'done' and not booking.review %}
                         <a href="{% url 'add_review' booking.pk %}" class="btn btn-sm btn-warning">قيّم</a>
                     {% endif %}
@@ -41,4 +41,5 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% endblock %}

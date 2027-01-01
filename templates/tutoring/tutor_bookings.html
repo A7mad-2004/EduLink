@@ -3,7 +3,7 @@
 
 {% block content %}
 <h2 class="mb-4">طلبات الحجز</h2>
-
+<div class="table-responsive">
 <table class="table table-bordered">
     <thead>
         <tr>
@@ -41,47 +41,5 @@
         {% endfor %}
     </tbody>
 </table>
-{% endblock %}{% extends 'base.html' %}
-{% block title %}طلبات الحجز{% endblock %}
-
-{% block content %}
-<h2 class="mb-4">طلبات الحجز</h2>
-
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>الطالب</th>
-            <th>التاريخ</th>
-            <th>الوقت</th>
-            <th>ملاحظة</th>
-            <th>الحالة</th>
-            <th>إجراء</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for booking in bookings %}
-            <tr>
-                <td>{{ booking.student.username }}</td>
-                <td>{{ booking.slot.date|date:"d/m/Y" }}</td>
-                <td>{{ booking.slot.start_time|time:"H:i" }} - {{ booking.slot.end_time|time:"H:i" }}</td>
-                <td>{{ booking.note }}</td>
-                <td>{{ booking.get_status_display }}</td>
-                <td>
-                    <form method="post" action="{% url 'update_booking_status' booking.pk %}" class="d-flex gap-1">
-                        {% csrf_token %}
-                        {% if booking.status == 'pending' %}
-                            <button name="status" value="confirmed" class="btn btn-sm btn-success">قبول</button>
-                            <button name="status" value="cancelled" class="btn btn-sm btn-danger">رفض</button>
-                        {% elif booking.status == 'confirmed' %}
-                            <button name="status" value="done" class="btn btn-sm btn-primary">انتهت</button>
-                            <button name="status" value="cancelled" class="btn btn-sm btn-outline-danger">إلغاء</button>
-                        {% endif %}
-                    </form>
-                </td>
-            </tr>
-        {% empty %}
-            <tr><td colspan="6" class="text-muted">لا يوجد طلبات حجز.</td></tr>
-        {% endfor %}
-    </tbody>
-</table>
+</div>
 {% endblock %}
